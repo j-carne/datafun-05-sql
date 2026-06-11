@@ -20,9 +20,12 @@ authors:
     given-names: Denise M.
     orcid: "https://orcid.org/0000-0001-6165-7389"
     affiliation: "Northwest Missouri State University, School of Computer Science and Information Systems, Maryville, MO, USA"
+  - family-names: Carne
+    given-names: Jereme
+    affiliation: "Northwest Missouri State University"
 
-repository-code: "https://github.com/denisecase/datafun-05-sql"
-url: "https://github.com/denisecase/datafun-05-sql"
+repository-code: "https://github.com/j-carne/datafun-05-sql"
+url: "https://github.com/j-carne/datafun-05-sql"
 license: MIT
 
 abstract: >
