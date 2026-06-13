@@ -107,3 +107,9 @@ dist/
 
 # WHY: Notebook checkpoint state is generated.
 .ipynb_checkpoints/
+
+#Dynon and other csv too large
+data/raw/dynon_data.csv
+artifacts/duckdb/dynon.duckdb
+artifacts/duckdb/retail.duckdb
+artifacts/sqlite/retail.sqlite

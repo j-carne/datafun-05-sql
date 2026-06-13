@@ -6,74 +6,48 @@
 
 > Professional Python project: relational data and SQL analytics.
 
-Data analytics requires a variety of skills.
-This course builds capabilities through working projects.
+## What This Project Does
 
-In the age of generative AI, durable skills are grounded in real work:
-setting up a professional environment,
-reading and running code,
-understanding the logic,
-and pushing work to a shared repository.
-Each project follows the structure of professional Python projects.
-We learn by doing.
+This project demonstrates how to build automated data pipelines using SQL and Python.
+Raw CSV data is loaded into a relational database (DuckDB or SQLite),
+queried using SQL scripts, and visualized using matplotlib.
 
-## This Project
+Two pipelines are included:
 
-This project introduces **relational data and SQL** used when storing structured data in tables.
-Analysts are typically highly skilled at both SQL and Python.
+- **Retail example** — store and sales data across three locations (provided)
+- **Dynon flight data** — real avionics data from a Dynon EFB (custom project)
 
-Sample datasets are provided in the `data/raw` folder
-across several topic domains:
+## Project Structure
 
-- **retail** - a store records many sales (the worked example)
-- **library** - a library branch manages many checkouts
-- **shelter** - a shelter manages many animal adoptions
-- **civic_event** - an event manages many attendees
+- **data/raw/** - raw CSV input files
+- **artifacts/** - generated database files and charts
+- **docs/** - project documentation
+- **sql/duckdb/** - SQL query files
+- **src/datafun/** - Python pipeline scripts
 
-Each domain has two related tables in a 1-to-many relationship.
-You will run the retail example, then implement the same pipeline for a domain you choose.
+## Setup
 
-## Working Files
+```shell
+git clone https://github.com/j-carne/datafun-05-sql
+cd datafun-05-sql
+uv sync --extra dev --extra docs --upgrade
+uvx pre-commit install
+```
 
-You'll work with just these areas:
+## How to Run
 
-- **data/raw/\*** - raw CSV input files
-- **data/processed/** - processed data outputs, if created
-- **artifacts/** - generated database files, logs, or reports
-- **docs/** - the project narrative and documentation
-- **sql/** - SQL query files
-- **src/datafun/** - Python orchestration scripts
-- **pyproject.toml** - update project metadata
-- **zensical.toml** - update documentation site metadata
+```shell
+# Retail example (DuckDB)
+uv run python -m datafun.app_retail_duckdb_case
 
-## Instructions (pro-analytics-02)
+# Retail example (SQLite)
+uv run python -m datafun.app_retail_sqlite_case
 
-Follow the
-[step-by-step workflow guide](https://denisecase.github.io/pro-analytics-02/workflow-b-apply-example-project/)
-to complete:
+# Dynon flight data pipeline (custom)
+uv run python -m datafun.app_dynon_duckdb_jcarne
+```
 
-1. Phase 1. **Start & Run**
-2. Phase 2. **Change Authorship**
-3. Phase 3. **Read & Understand**
-4. Phase 4. **Modify**
-5. Phase 5. **Apply**
-
-## Challenges
-
-Challenges are expected.
-Sometimes instructions may not quite match your operating system.
-When issues occur, share screenshots, error messages, and details about what you tried.
-Working through issues is part of implementing professional projects.
-
-## Success
-
-After completing Phase 1. **Start & Run**, you'll have your own GitHub project,
-running on your machine.
-
-Running the examples should create generated database files in `artifacts/`.
-
-A new file `project.log` will appear in the root project folder
-and you should see:
+A successful run ends with:
 
 ```shell
 ========================
@@ -81,106 +55,66 @@ Executed successfully!
 ========================
 ```
 
-A new file `project.log` will appear in the root project folder.
+## Retail Pipeline Results
 
-## Command Reference
+Sales data across three store locations in Minnesota.
 
-The commands below are used in the workflow guide above.
-They are provided here for convenience.
+| Category | Sales | Total Revenue | Avg Sale |
+|----------|-------|---------------|----------|
+| Outdoors | 9     | $3,200.00     | $355.56  |
+| Clothing | 10    | $1,375.00     | $137.50  |
+| Food     | 11    | $652.00       | $59.27   |
 
-Follow the guide for the **full instructions**.
+Outdoors drives the most revenue despite having the fewest transactions —
+higher average sale value per unit compared to Clothing and Food.
 
-<details>
-<summary>Show command reference</summary>
+| Store | City | Region | Revenue |
+|-------|------|--------|---------|
+| Central Plaza | Mankato | South | $1,868 |
+| North Market  | Duluth  | North | $1,834 |
+| Lakeside Shop | Ely     | North | $1,525 |
 
-### In a machine terminal (open in your `Repos` folder)
+## Dynon Flight Data Pipeline (Custom Project)
 
-After you get a copy of this repo in your own GitHub account,
-open a machine terminal in your `Repos` folder:
+Real avionics data recorded from a Dynon EFB during flight.
+14,131 samples at 0.5-second intervals covering approximately 118 minutes of flight time.
+
+### Altitude Distribution
+
+| Altitude Band | Time (approx) |
+|---------------|---------------|
+| 2,000–4,000 ft | 9 min        |
+| 4,000–6,000 ft | 79 min       |
+| Above 6,000 ft | 29 min       |
+
+### Max CHT by Cylinder (°F)
+
+All four cylinders remained well under the 400°F warning threshold — healthy and balanced engine.
+
+| Cylinder | Max CHT |
+|----------|---------|
+| CHT 1    | 359.6°F |
+| CHT 2    | 357.8°F |
+| CHT 3    | 350.6°F |
+| CHT 4    | 347.0°F |
+
+![Max CHT by Cylinder](artifacts/duckdb/cht_max_by_cylinder.png)
+
+## Key Takeaways
+
+- SQL is well suited for filtering, grouping, and joining structured data before it hits Python
+- DuckDB integrates cleanly with pandas DataFrames, making CSV ingestion straightforward
+- Keeping SQL in separate files keeps the pipeline readable and easy to modify
+- The `try/finally` pattern ensures database connections close cleanly even on errors
+
+## Documentation
 
 ```shell
-# Replace username with YOUR GitHub username.
-git clone https://github.com/j-carne/datafun-05-sql
-
-cd datafun-05-sql
-code .
-```
-
-### In a VS Code terminal
-
-These are listed for convenience.
-For best results, follow the detailed instructions in
-[pro-analytics-02 guide](https://denisecase.github.io/pro-analytics-02/).
-
-```shell
-uv self update
-uv python pin 3.14
-uv lock --upgrade
-uv sync --extra dev --extra docs --upgrade
-
-uvx pre-commit install
-
-git add -A
-uvx pre-commit run --all-files
-# repeat if changes were made
-uvx pre-commit run --all-files
-
-# run the example pipelines (duckdb and sqlite)
-uv run python -m datafun.app_retail_duckdb_case
-uv run python -m datafun.app_retail_sqlite_case
-
-# do chores
-uv run ruff format .
-uv run ruff check . --fix
-uv run python -m pyright
-uv run python -m pytest
 uv run python -m zensical build
-
-# save progress
-git add -A
-git commit -m "update"
-git push -u origin main
 ```
-
-</details>
 
 ## Notes
 
-- Use the **UP ARROW** and **DOWN ARROW** in the terminal to scroll through past commands.
-- Use `CTRL+f` to find (and replace) text within a file.
-- You do not need to add to or modify `tests/`. They are provided for example only.
-- Many files are silent helpers. Explore as you like, but nothing is required.
-- You do NOT not to understand everything; understanding builds naturally over time.
-
-## Troubleshooting >>>
-
-If you see something like this in your terminal: `>>>` or `...`
-You accidentally started Python interactive mode.
-It happens.
-Press `Ctrl+c` (both keys together) or `Ctrl+Z` then `Enter` on Windows.
-
-## DuckDB Example Output (Replace This with Yours and Describe)
-
-```shell
-| INFO | P05 | RUN SQL query: C:\Repos\datafun\datafun-05-sql\sql\duckdb\case_retail_query_sales_by_category.sql
-| INFO | P05 | ====================================
-| INFO | P05 | case_retail_query_sales_by_category.sql
-| INFO | P05 | ====================================
-| INFO | P05 | product_category, sale_count, total_revenue, avg_sale_amount
-| INFO | P05 | Outdoors, 9, 3200.0, 355.56
-| INFO | P05 | Clothing, 10, 1375.0, 137.5
-| INFO | P05 | Food, 11, 652.0, 59.27
-| INFO | P05 |
-| INFO | P05 | RUN SQL query: C:\Repos\datafun\datafun-05-sql\sql\duckdb\case_retail_query_kpi_revenue.sql
-| INFO | P05 | ====================================
-| INFO | P05 | case_retail_query_kpi_revenue.sql
-| INFO | P05 | ====================================
-| INFO | P05 | store_id, store_name, city, region, sale_count, total_revenue, avg_sale_amount
-| INFO | P05 | S003, Central Plaza, Mankato, South, 10, 1868.0, 186.8
-| INFO | P05 | S001, North Market, Duluth, North, 10, 1834.0, 183.4
-| INFO | P05 | S002, Lakeside Shop, Ely, North, 10, 1525.0, 152.5
-| INFO | P05 | ========================
-| INFO | P05 | Executed successfully!
-| INFO | P05 | ========================
-| INFO | P05 | END main()
-```
+- `data/raw/dynon_data.csv` is kept local and not pushed to GitHub
+- Fuel flow data shows 0.0 due to a known sensor issue on the aircraft
+- Logs are written to `project.log` in the root directory

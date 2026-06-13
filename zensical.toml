@@ -56,3 +56,9 @@ features = [
 # Navigation
 # ------------------------------------------------------------
 # Use Folder-based navigation rather than explicit
+
+[project.nav]
+nav = [
+    { "Home" = "index.md" },
+    { "Dynon Pipeline" = "dynon.md" },
+]
