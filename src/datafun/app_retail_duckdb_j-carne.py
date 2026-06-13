@@ -14,8 +14,7 @@ Paths (relative to repo root):
    CSV:  data/raw/retail/sale.csv
    DB:   artifacts/duckdb/retail.duckdb
 
-OBS:
-  Don't edit this file - it should remain a working example.
+
 """
 
 # === DECLARE IMPORTS ===
@@ -27,6 +26,7 @@ from typing import Final
 # External (must be listed in pyproject.toml)
 from datafun_toolkit.logger import get_logger, log_header
 import duckdb
+import matplotlib.pyplot as plt
 
 # === CONFIGURE LOGGER ONCE PER MODULE (FILE) ===
 
@@ -87,7 +87,7 @@ def run_sql_script(con: duckdb.DuckDBPyConnection, sql_path: Path) -> None:
 # === DECLARE HELPER FUNCTION:  RUN SQL QUERY (LOG RESULTS) ===
 
 
-def run_sql_query(con: duckdb.DuckDBPyConnection, sql_path: Path) -> None:
+def run_sql_query(con: duckdb.DuckDBPyConnection, sql_path: Path) -> tuple:
     """Execute a SQL query script file (SELECT or other queries that return results).
 
     Args:
@@ -95,7 +95,7 @@ def run_sql_query(con: duckdb.DuckDBPyConnection, sql_path: Path) -> None:
         sql_path (Path): Path to the SQL file to be executed.
 
     Returns:
-        str: The query results as a formatted string.
+        tuple: (rows, columns) from the query result.
     """
     LOG.info("")
     LOG.info(f"RUN SQL query: {sql_path}")
@@ -112,6 +112,36 @@ def run_sql_query(con: duckdb.DuckDBPyConnection, sql_path: Path) -> None:
 
     for row in rows:
         LOG.info(", ".join(str(value) for value in row))
+
+    return rows, columns
+
+
+# === DECLARE HELPER FUNCTION:  PLOT SALES BY CATEGORY ===
+
+
+def plot_sales_by_category(rows: list, columns: list) -> None:
+    """Plot total revenue by product category as a bar chart.
+
+    Args:
+        rows (list): Query result rows.
+        columns (list): Column names from the query result.
+
+    Returns:
+        None
+    """
+    col_idx = {col: i for i, col in enumerate(columns)}
+    categories = [row[col_idx["product_category"]] for row in rows]
+    revenues = [row[col_idx["total_revenue"]] for row in rows]
+
+    plt.figure(figsize=(8, 5))
+    plt.bar(categories, revenues)
+    plt.title("Total Revenue by Product Category")
+    plt.xlabel("Category")
+    plt.ylabel("Revenue ($)")
+    plt.tight_layout()
+    plt.savefig(ARTIFACTS_DIR / "sales_by_category.png")
+    LOG.info("SAVED chart: sales_by_category.png")
+    plt.close()
 
 
 # === DEFINE THE MAIN FUNCTION ===
@@ -151,7 +181,11 @@ def main() -> None:
         run_sql_query(con, SQL_DIR / "case_retail_query_store_count.sql")
         run_sql_query(con, SQL_DIR / "case_retail_query_sales_count.sql")
         run_sql_query(con, SQL_DIR / "case_retail_query_sales_aggregate.sql")
-        run_sql_query(con, SQL_DIR / "case_retail_query_sales_by_category.sql")
+
+        rows, columns = run_sql_query(
+            con, SQL_DIR / "case_retail_query_sales_by_category.sql"
+        )
+        plot_sales_by_category(rows, columns)
 
         # ----------------------------------------------------
         # STEP 4: RUN KPI QUERY (ACTION-DRIVEN)
